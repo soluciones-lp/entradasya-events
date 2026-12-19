@@ -6,7 +6,7 @@
 | **Tecnología** | Python 3.11+ con FastAPI |
 | **Puerto** | 3002 |
 | **Base de datos** | `events_db` (usuario `events_user`) |
-| **Contrato** | [contratos/events.md](../../contratos/events.md) y [acuerdos globales](../../contratos/00-acuerdos-globales.md) |
+| **Contrato** | [contratos/events.md](https://github.com/soluciones-lp/eventos/blob/main/contratos/events.md) y [acuerdos globales](https://github.com/soluciones-lp/eventos/blob/main/contratos/00-acuerdos-globales.md) |
 
 Administra el catálogo de eventos, los sectores y los cupos. **Nunca se vende más que el cupo disponible.**
 
@@ -55,7 +55,7 @@ Administra el catálogo de eventos, los sectores y los cupos. **Nunca se vende m
 
 ## Cómo ejecutarlo
 
-**Requisitos:** Python 3.11 o superior, y PostgreSQL con `events_db` creada (ver [infra/postgres/init.sql](../../infra/postgres/init.sql)).
+**Requisitos:** Python 3.11 o superior, y PostgreSQL con `events_db` creada (ver [infra/postgres/init.sql](https://github.com/soluciones-lp/eventos/blob/main/infra/postgres/init.sql)).
 
 ```bash
 cp .env.example .env

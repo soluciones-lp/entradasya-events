@@ -154,7 +154,7 @@ def owned_event(conn, event_id: UUID, user: dict, lock: bool = False) -> dict:
     return row
 
 
-# ---------------- Rutas públicas: ../../contratos/events.md ----------------
+# ---------------- Rutas públicas: https://github.com/soluciones-lp/eventos/blob/main/contratos/events.md ----------------
 
 @app.get("/events")
 def list_events():
