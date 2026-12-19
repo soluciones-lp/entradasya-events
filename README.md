@@ -83,3 +83,14 @@ curl -X POST http://localhost:3002/events/<eventId>/sectors/<sectorId>/reserve \
   -H "X-Internal-Token: <INTERNAL_API_KEY>" -H "Content-Type: application/json" \
   -d '{"orderId":"11111111-1111-1111-1111-111111111111","quantity":2}'
 ```
+
+## Imagen firmada
+
+Cada push a `develop` que pasa los scanners y las pruebas publica `ghcr.io/soluciones-lp/entradasya-events:develop`, firmada con [Cosign](https://docs.sigstore.dev/). Para comprobar que la creó este pipeline y que nadie la cambió:
+
+```bash
+docker login ghcr.io     # usuario de GitHub y un token (classic) con permiso read:packages
+cosign verify ghcr.io/soluciones-lp/entradasya-events:develop \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  --certificate-identity https://github.com/soluciones-lp/entradasya-events/.github/workflows/ci.yml@refs/heads/develop
+```
