@@ -146,6 +146,8 @@ def insert_sectors(conn, event_id, sectors) -> None:
 def owned_event(conn, event_id: UUID, user: dict, lock: bool = False) -> dict:
     """Devuelve el evento si existe y es del usuario. 404 si no existe, 403 si es de otro."""
     sql = f"SELECT {EVENT_COLS} FROM events WHERE id = %s" + (" FOR UPDATE" if lock else "")
+    # Solo se insertan constantes del código; los datos van como parámetros.
+    # nosemgrep: python.sqlalchemy.security.sqlalchemy-execute-raw-query.sqlalchemy-execute-raw-query
     row = conn.execute(sql, (event_id,)).fetchone()
     if not row:
         raise ApiError(404, "EVENT_NOT_FOUND", "El evento no existe")
@@ -159,6 +161,8 @@ def owned_event(conn, event_id: UUID, user: dict, lock: bool = False) -> dict:
 @app.get("/events")
 def list_events():
     with pool.connection() as conn:
+        # Solo se insertan constantes del código; los datos van como parámetros.
+        # nosemgrep: python.sqlalchemy.security.sqlalchemy-execute-raw-query.sqlalchemy-execute-raw-query
         rows = conn.execute(
             f"SELECT {EVENT_COLS} FROM events WHERE status = 'published' ORDER BY date"
         ).fetchall()
@@ -169,6 +173,8 @@ def list_events():
 @app.get("/events/mine")
 def my_events(user: dict = Depends(require_role("organizador"))):
     with pool.connection() as conn:
+        # Solo se insertan constantes del código; los datos van como parámetros.
+        # nosemgrep: python.sqlalchemy.security.sqlalchemy-execute-raw-query.sqlalchemy-execute-raw-query
         rows = conn.execute(
             f"SELECT {EVENT_COLS} FROM events WHERE organizer_id = %s ORDER BY date",
             (user["sub"],),
@@ -179,6 +185,8 @@ def my_events(user: dict = Depends(require_role("organizador"))):
 @app.get("/events/{event_id}")
 def get_event(event_id: UUID, user: dict | None = Depends(optional_user)):
     with pool.connection() as conn:
+        # Solo se insertan constantes del código; los datos van como parámetros.
+        # nosemgrep: python.sqlalchemy.security.sqlalchemy-execute-raw-query.sqlalchemy-execute-raw-query
         row = conn.execute(f"SELECT {EVENT_COLS} FROM events WHERE id = %s", (event_id,)).fetchone()
         # Un borrador solo lo ve su organizador. Para el resto, "no existe".
         if not row or (row["status"] == "draft" and (user is None or user["sub"] != str(row["organizer_id"]))):
@@ -253,6 +261,8 @@ def update_event(event_id: UUID, body: EventUpdate, user: dict = Depends(require
             sets.append(f"{column} = %s")
             params.append(value)
         if sets:
+            # Solo se insertan constantes del código; los datos van como parámetros.
+            # nosemgrep: python.sqlalchemy.security.sqlalchemy-execute-raw-query.sqlalchemy-execute-raw-query
             row = conn.execute(
                 f"UPDATE events SET {', '.join(sets)} WHERE id = %s RETURNING {EVENT_COLS}",
                 (*params, event_id),
@@ -271,6 +281,8 @@ def change_status(event_id: UUID, user: dict, allowed_from: tuple, new_status: s
         row = owned_event(conn, event_id, user, lock=True)
         if row["status"] not in allowed_from:
             raise ApiError(409, "INVALID_STATUS", message, {"status": row["status"]})
+        # Solo se insertan constantes del código; los datos van como parámetros.
+        # nosemgrep: python.sqlalchemy.security.sqlalchemy-execute-raw-query.sqlalchemy-execute-raw-query
         row = conn.execute(
             f"UPDATE events SET status = %s WHERE id = %s RETURNING {EVENT_COLS}", (new_status, event_id)
         ).fetchone()
